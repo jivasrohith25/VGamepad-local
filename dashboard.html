@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>LOGAN's VController Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1018;
+      --panel: #111827;
+      --panel-soft: #0f1520;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --good: #22c55e;
+      --blue: #3a86ff;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --p1: #d4af37;
+      --p2: #3a86ff;
+      --p3: #ef233c;
+      --p4: #2a9d8f;
+      --p5: #8a2be2;
+      --p6: #ff8c00;
+      --p7: #ff006e;
+      --p8: #fb5607;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Barlow", sans-serif;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(58, 134, 255, 0.2), transparent 35%),
+        radial-gradient(circle at 85% 85%, rgba(212, 175, 55, 0.18), transparent 42%),
+        var(--bg);
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.95), rgba(15, 21, 32, 0.95));
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      font-family: "Barlow Condensed", sans-serif;
+    }
+
+    .sub {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .conn {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+      min-width: 360px;
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      outline: 0;
+      border-radius: 10px;
+    }
+
+    .input,
+    .select {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 9px 10px;
+    }
+
+    .btn {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 9px 12px;
+      font-family: "Barlow Condensed", sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #e8d7a2, #d4af37);
+      color: #111827;
+      border-color: transparent;
+    }
+
+    .status {
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-family: "Barlow Condensed", sans-serif;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 10px;
+      font-family: "Barlow Condensed", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      border-color: #d4af37;
+      box-shadow: inset 0 0 0 1px #d4af37;
+      color: #f8fafc;
+    }
+
+    .tab {
+      display: none;
+    }
+
+    .tab.active {
+      display: block;
+    }
+
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .player-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Barlow Condensed", sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .mode-badge {
+      font-size: 0.7rem;
+      padding: 3px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+
+    .mode-badge.gamepad {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .mode-badge.keyboard {
+      background: rgba(58, 134, 255, 0.15);
+      color: #93c5fd;
+      border-color: rgba(58, 134, 255, 0.4);
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+    }
+
+    .log-tools {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .log-feed {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      background: rgba(10, 14, 22, 0.7);
+      max-height: 56vh;
+      overflow: auto;
+      padding: 8px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .log-row {
+      display: grid;
+      grid-template-columns: 135px 70px 1fr 90px;
+      gap: 8px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.66);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+    }
+
+    .slot-badge {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-family: "Barlow Condensed", sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #0b1018;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .action-badge {
+      border-radius: 999px;
+      text-align: center;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      font-family: "Barlow Condensed", sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .action-badge.press {
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .action-badge.release {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .remap-wrap {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 12px;
+      min-height: 56vh;
+    }
+
+    .slot-list {
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .slot-pick {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 10px;
+      padding: 9px;
+      text-align: left;
+      font-family: "Barlow Condensed", sans-serif;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .slot-pick.active {
+      border-color: #d4af37;
+      box-shadow: inset 0 0 0 1px #d4af37;
+    }
+
+    .remap-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .remap-row {
+      display: grid;
+      grid-template-columns: 100px 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn.small {
+      padding: 8px 10px;
+      font-size: 0.86rem;
+    }
+
+    .profiles {
+      margin-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      padding-top: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.75);
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .pair-card {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .pair-title {
+      font-family: "Barlow Condensed", sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 1rem;
+    }
+
+    .pair-link-row {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pair-hosts {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pair-host-chip {
+      border-radius: 999px;
+      padding: 4px 9px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.62);
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      font-family: "Barlow Condensed", sans-serif;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .pair-qr-wrap {
+      width: 138px;
+      height: 138px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.66);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .pair-qr {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .header {
+        grid-template-columns: 1fr;
+      }
+
+      .conn {
+        min-width: 0;
+        grid-template-columns: 1fr;
+      }
+
+      .lobby-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .log-tools {
+        grid-template-columns: 1fr;
+      }
+
+      .pair-card {
+        grid-template-columns: 1fr;
+      }
+
+      .pair-link-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .pair-qr-wrap {
+        width: min(60vw, 220px);
+        height: min(60vw, 220px);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <section class="card header">
+      <div>
+        <h1 class="title">LOGAN's VController Dashboard</h1>
+        <div class="sub">Live lobby, input feed, and gamepad for P1-P6.</div>
+      </div>
+      <div class="conn">
+        <input id="serverInput" class="input" placeholder="Server IP">
+        <button id="connectBtn" class="btn primary">Connect</button>
+        <div id="status" class="status">Disconnected</div>
+      </div>
+    </section>
+
+    <section class="card pair-card">
+      <div>
+        <div class="pair-title">Phone Pairing</div>
+        <div id="pairHint" class="sub">Scan this QR on phone. No manual IP typing needed.</div>
+        <div class="pair-link-row">
+          <input id="pairUrlInput" class="input" readonly>
+          <button id="copyPairBtn" class="btn">Copy Link</button>
+          <button id="openPairBtn" class="btn">Open</button>
+          <button id="refreshPairBtn" class="btn">Refresh</button>
+        </div>
+        <div id="pairHosts" class="pair-hosts"></div>
+      </div>
+      <div class="pair-qr-wrap">
+        <img id="pairQr" class="pair-qr" alt="Phone QR pair code">
+      </div>
+    </section>
+
+    <section class="card tabs" id="tabButtons">
+      <button class="tab-btn active" data-tab="lobbyTab">Lobby</button>
+      <button class="tab-btn" data-tab="logTab">Input Log</button>
+    </section>
+
+    <section id="lobbyTab" class="card tab active">
+      <div id="lobbyGrid" class="lobby-grid"></div>
+    </section>
+
+    <section id="logTab" class="card tab">
+      <div class="log-tools">
+        <input id="searchInput" class="input" placeholder="Search button (A, LT, START...)">
+        <select id="slotFilter" class="select">
+          <option value="all">All Slots</option>
+          <option value="1">P1</option>
+          <option value="2">P2</option>
+          <option value="3">P3</option>
+          <option value="4">P4</option>
+          <option value="5">P5</option>
+          <option value="6">P6</option>
+        </select>
+        <select id="actionFilter" class="select">
+          <option value="all">Press/Release</option>
+          <option value="press">Press</option>
+          <option value="release">Release</option>
+        </select>
+        <button id="clearLogBtn" class="btn">Clear</button>
+      </div>
+      <div id="logFeed" class="log-feed"></div>
+    </section>
+
+  </div>
+
+  <script>
+    const colors = {
+      1: "var(--p1)",
+      2: "var(--p2)",
+      3: "var(--p3)",
+      4: "var(--p4)",
+      5: "var(--p5)",
+      6: "var(--p6)",
+      7: "var(--p7)",
+      8: "var(--p8)"
+    };
+
+    const MAX_PLAYERS = 6;
+
+    const state = {
+      ws: null,
+      serverIp: resolveInitialHost(),
+      connected: false,
+      players: [],
+      log: [],
+      pairing: {
+        host: "",
+        hosts: [],
+        controllerUrl: "",
+        dashboardUrl: "",
+        qrUrl: ""
+      }
+    };
+
+    const serverInput = document.getElementById("serverInput");
+    const connectBtn = document.getElementById("connectBtn");
+    const statusEl = document.getElementById("status");
+    const lobbyGrid = document.getElementById("lobbyGrid");
+    const logFeed = document.getElementById("logFeed");
+    const searchInput = document.getElementById("searchInput");
+    const slotFilter = document.getElementById("slotFilter");
+    const actionFilter = document.getElementById("actionFilter");
+    const clearLogBtn = document.getElementById("clearLogBtn");
+    const pairHint = document.getElementById("pairHint");
+    const pairUrlInput = document.getElementById("pairUrlInput");
+    const copyPairBtn = document.getElementById("copyPairBtn");
+    const openPairBtn = document.getElementById("openPairBtn");
+    const refreshPairBtn = document.getElementById("refreshPairBtn");
+    const pairHosts = document.getElementById("pairHosts");
+    const pairQr = document.getElementById("pairQr");
+
+    serverInput.value = state.serverIp;
+
+    connectBtn.addEventListener("click", () => connect());
+    searchInput.addEventListener("input", renderLog);
+    slotFilter.addEventListener("change", renderLog);
+    actionFilter.addEventListener("change", renderLog);
+    clearLogBtn.addEventListener("click", () => {
+      state.log = [];
+      renderLog();
+    });
+
+    copyPairBtn.addEventListener("click", copyPairLink);
+    openPairBtn.addEventListener("click", openPairLink);
+    refreshPairBtn.addEventListener("click", refreshPairInfo);
+
+    document.getElementById("tabButtons").addEventListener("click", (ev) => {
+      const tabBtn = ev.target.closest(".tab-btn");
+      if (!tabBtn) {
+        return;
+      }
+      const id = tabBtn.dataset.tab;
+      [...document.querySelectorAll(".tab-btn")].forEach((b) => b.classList.toggle("active", b === tabBtn));
+      [...document.querySelectorAll(".tab")].forEach((tab) => tab.classList.toggle("active", tab.id === id));
+    });
+
+    updatePairUi();
+    refreshPairInfo();
+
+    if (state.serverIp) {
+      connect();
+    }
+
+    function connect(preferredHost) {
+      const ip = normalizeHost(preferredHost || serverInput.value || state.serverIp);
+      if (!ip) {
+        return;
+      }
+
+      state.serverIp = ip;
+      serverInput.value = ip;
+      localStorage.setItem("logans_vcontroller_dash_ip", ip);
+
+      if (state.ws && state.ws.readyState <= 1) {
+        state.ws.close();
+      }
+
+      state.ws = new WebSocket(`ws://${ip}:3000`);
+
+      state.ws.addEventListener("open", () => {
+        state.connected = true;
+        setStatus(true);
+        state.ws.send(JSON.stringify({ type: "hello", role: "dashboard" }));
+        state.ws.send(JSON.stringify({ type: "state_request" }));
+      });
+
+      state.ws.addEventListener("message", (event) => {
+        let msg;
+        try {
+          msg = JSON.parse(event.data);
+        } catch (_) {
+          return;
+        }
+        handleMessage(msg);
+      });
+
+      state.ws.addEventListener("close", () => {
+        setStatus(false);
+        setTimeout(() => {
+          if (!state.connected && state.serverIp) {
+            connect(state.serverIp);
+          }
+        }, 1500);
+      });
+
+      state.ws.addEventListener("error", () => {
+        setStatus(false);
+      });
+    }
+
+    function handleMessage(msg) {
+      if (msg.type === "welcome") {
+        if (msg.connection) {
+          applyPairingInfo(msg.connection);
+        }
+        return;
+      }
+
+      if (msg.type === "pair_info") {
+        applyPairingInfo(msg);
+        return;
+      }
+
+      if (msg.type === "lobby_update") {
+        state.players = msg.players || [];
+        renderLobby();
+        return;
+      }
+
+      if (msg.type === "pad_status") {
+        if (Array.isArray(msg.players)) {
+          state.players = msg.players;
+          renderLobby();
+        }
+        return;
+      }
+
+      if (msg.type === "input_snapshot") {
+        state.log = msg.log || [];
+        renderLog();
+        return;
+      }
+
+      if (msg.type === "input_event" && msg.event) {
+        state.log.push(msg.event);
+        if (state.log.length > 500) {
+          state.log.shift();
+        }
+        renderLog(true);
+        return;
+      }
+    }
+
+    function renderLobby() {
+      lobbyGrid.innerHTML = "";
+      const totalSlots = Math.max(MAX_PLAYERS, state.players.length || 0);
+      for (let slot = 1; slot <= totalSlots; slot += 1) {
+        const p = state.players.find((x) => x.slot === slot) || {
+          slot,
+          name: "Player " + slot,
+          connected: false,
+          ping: null,
+          inputCount: 0,
+          droppedInputCount: 0,
+          padReady: false,
+          padBackend: "none",
+          mode: "GAMEPAD"
+        };
+
+        const card = document.createElement("article");
+        card.className = "player-card";
+
+        const modeClass = p.mode === "GAMEPAD" ? "gamepad" : "keyboard";
+        const status = p.connected ? "CONNECTED" : "EMPTY";
+        const padState = p.padReady
+          ? `READY (${escapeHtml(String(p.padBackend || "x360").toUpperCase())})`
+          : "NOT READY";
+
+        card.innerHTML = `
+          <div class="slot-head">
+            <span style="color:${colors[slot]}">P${slot}</span>
+            <span class="mode-badge ${modeClass}">${p.mode}</span>
+          </div>
+          <div style="font-weight:600;">${escapeHtml(p.name)}</div>
+          <div class="kv"><span>Status</span><span>${status}</span></div>
+          <div class="kv"><span>Pad</span><span>${padState}</span></div>
+          <div class="kv"><span>Ping</span><span>${Number.isFinite(p.ping) ? p.ping + "ms" : "--"}</span></div>
+          <div class="kv"><span>Total Inputs</span><span>${p.inputCount || 0}</span></div>
+          <div class="kv"><span>Dropped</span><span>${p.droppedInputCount || 0}</span></div>
+        `;
+
+        lobbyGrid.appendChild(card);
+      }
+    }
+
+    function renderLog(autoScroll = false) {
+      const q = (searchInput.value || "").trim().toUpperCase();
+      const slotSel = slotFilter.value;
+      const actionSel = actionFilter.value;
+
+      const rows = state.log.filter((entry) => {
+        if (q && !String(entry.btn || "").toUpperCase().includes(q)) {
+          return false;
+        }
+        if (slotSel !== "all" && String(entry.slot) !== slotSel) {
+          return false;
+        }
+        if (actionSel !== "all") {
+          if (actionSel === "press" && !entry.press) return false;
+          if (actionSel === "release" && entry.press) return false;
+        }
+        return true;
+      });
+
+      logFeed.innerHTML = rows.map((entry) => {
+        const ts = formatTs(entry.ts);
+        const actionClass = entry.press ? "press" : "release";
+        const action = entry.press ? "PRESS" : "RELEASE";
+        return `<div class="log-row">
+          <div>${ts}</div>
+          <div class="slot-badge" style="background:${colors[entry.slot] || "#94a3b8"};">P${entry.slot}</div>
+          <div>${escapeHtml(entry.btn || "")}</div>
+          <div class="action-badge ${actionClass}">${action}</div>
+        </div>`;
+      }).join("") || "<div class='sub'>No log entries.</div>";
+
+      if (autoScroll) {
+        logFeed.scrollTop = logFeed.scrollHeight;
+      }
+    }
+
+
+
+    function setStatus(ok) {
+      state.connected = ok;
+      statusEl.textContent = ok ? "Connected" : "Disconnected";
+      statusEl.style.color = ok ? "#86efac" : "#fca5a5";
+      statusEl.style.borderColor = ok ? "rgba(34,197,94,.5)" : "rgba(239,68,68,.5)";
+    }
+
+    async function refreshPairInfo() {
+      try {
+        const response = await fetch("/pair.json", { cache: "no-store" });
+        if (!response.ok) {
+          return;
+        }
+        const data = await response.json();
+        applyPairingInfo(data);
+      } catch (_) {
+      }
+    }
+
+    function applyPairingInfo(info) {
+      let host = window.location.hostname || "127.0.0.1";
+      if (host === "127.0.0.1" || host === "localhost" || !host) {
+        if (info && info.host && info.host.length > 5 && info.host !== "127.0.0.1") {
+          host = info.host;
+        }
+      }
+      const hosts = [host];
+
+      state.pairing.host = host;
+      state.pairing.hosts = hosts;
+      
+      const cUrl = `http://${host}:3000/controller`;
+      state.pairing.controllerUrl = cUrl;
+      state.pairing.dashboardUrl = `http://${host}:3000/dashboard`;
+      state.pairing.qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(cUrl)}`;
+
+      if (host && host !== "127.0.0.1" && host !== "localhost") {
+        state.serverIp = host;
+        serverInput.value = host;
+      }
+
+      updatePairUi();
+    }
+
+    function updatePairUi() {
+      const controllerUrl = state.pairing.controllerUrl || "";
+      pairUrlInput.value = controllerUrl || "Open from LAN dashboard URL to generate join link";
+
+      if (controllerUrl) {
+        pairHint.textContent = "Scan QR on phone or copy link. Host auto-connects immediately.";
+      } else {
+        pairHint.textContent = "Connect dashboard to server to generate QR pairing.";
+      }
+
+      if (state.pairing.qrUrl) {
+        pairQr.src = `${state.pairing.qrUrl}?v=${Date.now()}`;
+      } else {
+        pairQr.removeAttribute("src");
+      }
+
+      pairHosts.innerHTML = state.pairing.hosts
+        .map((host) => `<span class="pair-host-chip">${escapeHtml(host)}</span>`)
+        .join("");
+    }
+
+    async function copyPairLink() {
+      const url = state.pairing.controllerUrl;
+      if (!url) {
+        return;
+      }
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          pairUrlInput.focus();
+          pairUrlInput.select();
+          document.execCommand("copy");
+        }
+        pairHint.textContent = "Pair link copied. Paste it or share it to a phone.";
+      } catch (_) {
+      }
+    }
+
+    function openPairLink() {
+      const url = state.pairing.controllerUrl;
+      if (!url) {
+        return;
+      }
+      window.open(url, "_blank", "noopener");
+    }
+
+    function formatTs(ts) {
+      const d = new Date(Number(ts) || Date.now());
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      const ms = String(d.getMilliseconds()).padStart(3, "0");
+      return `${hh}:${mm}:${ss}.${ms}`;
+    }
+
+    function isOpen() {
+      return state.ws && state.ws.readyState === WebSocket.OPEN;
+    }
+
+    function resolveInitialHost() {
+      const params = new URLSearchParams(location.search);
+      const fromQuery = normalizeHost(params.get("host") || params.get("ip") || "");
+      const fromStorage = normalizeHost(
+        localStorage.getItem("logans_vcontroller_dash_ip")
+        || localStorage.getItem("logans_vconntroller_dash_ip")
+        || localStorage.getItem("wwe_dash_ip")
+        || ""
+      );
+      const fromPageHost = normalizeHost(location.hostname || "");
+
+      if (fromQuery) {
+        return fromQuery;
+      }
+      if (fromStorage) {
+        return fromStorage;
+      }
+      return fromPageHost;
+    }
+
+    function normalizeHost(input) {
+      return String(input || "")
+        .trim()
+        .replace(/^https?:\/\//i, "")
+        .replace(/\/.*$/, "")
+        .replace(/:\d+$/, "");
+    }
+
+    function isRoutableHost(host) {
+      const value = normalizeHost(host).toLowerCase();
+      if (!value) {
+        return false;
+      }
+      if (value === "localhost" || value === "0.0.0.0" || value === "::1") {
+        return false;
+      }
+      if (value.startsWith("127.")) {
+        return false;
+      }
+      return true;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+  </script>
+</body>
+
+</html>

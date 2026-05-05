@@ -1,0 +1,7 @@
+node_modules/
+build/
+*.log
+profiles.json
+.DS_Store
+.vscode/
+.idea/

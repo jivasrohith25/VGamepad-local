@@ -1,0 +1,1508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>LOGAN's VController</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050a16;
+      --panel: rgba(9, 16, 34, 0.9);
+      --panel-soft: rgba(11, 22, 42, 0.84);
+      --line: rgba(0, 198, 255, 0.48);
+      --text: #e8efff;
+      --muted: #8ea7d6;
+      --accent: #00d0ff;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      color: var(--text);
+      font-family: "Barlow", sans-serif;
+      background:
+        radial-gradient(circle at 16% 24%, rgba(0, 208, 255, 0.14), transparent 34%),
+        radial-gradient(circle at 84% 78%, rgba(24, 83, 255, 0.2), transparent 42%),
+        linear-gradient(120deg, #030916 0%, #03102a 38%, #052438 100%);
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(9, 16, 33, 0.9), rgba(6, 12, 24, 0.9));
+      border: 1px solid rgba(123, 176, 255, 0.26);
+      border-radius: 14px;
+      padding: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .heading {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: "Barlow Condensed", sans-serif;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    input,
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      outline: 0;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(8, 15, 30, 0.78);
+      border: 1px solid rgba(121, 173, 255, 0.34);
+      color: #f1f6ff;
+    }
+
+    .btn {
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-width: 100px;
+      font-family: "Barlow Condensed", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 800;
+      background: linear-gradient(180deg, rgba(4, 17, 36, 0.95), rgba(5, 25, 50, 0.95));
+      border: 1px solid rgba(0, 208, 255, 0.46);
+      color: #d9f2ff;
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #31e6ff, #00c8ff);
+      color: #02111e;
+      border-color: transparent;
+    }
+
+    .btn.secondary {
+      background: rgba(7, 15, 30, 0.9);
+      border-color: rgba(121, 173, 255, 0.4);
+    }
+
+    .lobby-wrap {
+      max-width: 760px;
+      width: 100%;
+      height: 100%;
+      margin: auto;
+      padding: 16px;
+      display: grid;
+      grid-template-rows: auto auto auto auto 1fr;
+      gap: 12px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .slot-btn {
+      border-radius: 10px;
+      border: 1px solid rgba(121, 173, 255, 0.3);
+      background: rgba(7, 14, 30, 0.88);
+      color: #f8fbff;
+      text-align: left;
+      padding: 10px;
+      display: grid;
+      gap: 3px;
+    }
+
+    .slot-btn.active {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .slot-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .slot-mode {
+      color: #8fb3ff;
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .status-pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      border: 1px solid rgba(121, 173, 255, 0.4);
+      color: #cde7ff;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-family: "Barlow Condensed", sans-serif;
+      width: max-content;
+    }
+
+    .players-list {
+      overflow: auto;
+      border: 1px solid rgba(121, 173, 255, 0.22);
+      border-radius: 10px;
+      background: rgba(4, 11, 23, 0.7);
+      padding: 8px;
+    }
+
+    .players-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(8, 21, 44, 0.52);
+      margin-bottom: 6px;
+    }
+
+    .players-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .controller-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: clamp(8px, 1.7vw, 14px);
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: clamp(7px, 1.3vw, 12px);
+    }
+
+    .ping-mini {
+      position: absolute;
+      top: clamp(8px, 1.7vw, 12px);
+      right: clamp(8px, 1.7vw, 12px);
+      z-index: 4;
+      font-family: "Barlow Condensed", sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      border: 1px solid rgba(121, 173, 255, 0.42);
+      background: rgba(6, 14, 30, 0.85);
+      color: #cde7ff;
+      padding: 4px 9px;
+      min-width: 58px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .abs-btn {
+      position: absolute;
+      border: 1px solid rgba(20, 128, 152, 0.45);
+      background: rgba(8, 16, 35, 0.7);
+      color: #c0ebf2;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      transform-origin: center;
+      user-select: none;
+      touch-action: none;
+      font-size: clamp(0.78rem, 1.9vw, 1.02rem);
+    }
+
+    .abs-btn.pressed {
+      background: rgba(0, 208, 255, 0.2);
+      box-shadow: inset 0 0 10px rgba(0, 208, 255, 0.5);
+    }
+    
+    .btn-lt { left: 2%; top: 12%; width: 14%; height: 9.5%; }
+    .btn-lb { left: 20%; top: 12%; width: 14%; height: 9.5%; }
+    .btn-rt { left: 26%; top: 48%; width: 14%; height: 9%; }
+    .btn-rb { left: 26%; top: 70%; width: 14%; height: 9%; }
+
+    .btn-guid { left: 42%; top: 2%; width: 13%; height: 8%; }
+    .btn-back { left: 59%; top: 2%; width: 13%; height: 8%; }
+    .btn-start { left: 74%; top: 2%; width: 13%; height: 8%; }
+
+    .btn-rs { left: 46%; top: 21%; width: 12%; height: 8%; }
+    .btn-ls { left: 45.5%; top: 35%; width: 12%; height: 8%; }
+
+    .btn-y { left: 75%; top: 26%; width: 10%; height: 16%; border-radius: 12px; }
+    .btn-x { left: 63%; top: 48%; width: 10%; height: 16%; border-radius: 12px; }
+    .btn-a { left: 75%; top: 68%; width: 10%; height: 16%; border-radius: 12px; }
+    .btn-b { left: 87%; top: 46%; width: 10%; height: 16%; border-radius: 12px; }
+    
+    .stick-zone-abs {
+      position: absolute;
+      width: clamp(80px, 20vw, 150px);
+      height: clamp(80px, 20vw, 150px);
+      border-radius: 50%;
+      border: 1px solid rgba(20, 128, 152, 0.42);
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center;
+    }
+    .left-stick-abs { left: 6%; top: 42%; }
+    .right-stick-abs { left: 47%; top: 63%; }
+
+    .stick-knob-abs {
+      width: clamp(34px, 8vw, 60px);
+      height: clamp(34px, 8vw, 60px);
+      border-radius: 50%;
+      background: #00e5ff;
+      position: absolute;
+      transition: transform 0.045s linear;
+    }
+
+    .layout-item {
+      --layout-x: 0px;
+      --layout-y: 0px;
+      --layout-scale: 1;
+      transform: translate(var(--layout-x), var(--layout-y)) scale(var(--layout-scale));
+      will-change: transform;
+    }
+
+    .hud {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: auto;
+      gap: 10px;
+      align-items: end;
+      justify-items: end;
+    }
+
+    .hud-actions {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .layout-btn {
+      min-width: 104px;
+      border-radius: 12px;
+      border: 1px solid rgba(121, 173, 255, 0.45);
+      background: linear-gradient(180deg, rgba(7, 17, 34, 0.95), rgba(6, 22, 44, 0.95));
+      color: #d3e8ff;
+      font-family: "Barlow Condensed", sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0 12px;
+      min-height: 42px;
+    }
+
+    .layout-btn.active {
+      border-color: rgba(0, 208, 255, 0.82);
+      color: #9df3ff;
+      box-shadow: inset 0 0 0 1px rgba(0, 208, 255, 0.56);
+    }
+
+    .lock-btn {
+      min-width: 122px;
+      border-radius: 12px;
+      border: 1px solid rgba(121, 173, 255, 0.45);
+      background: linear-gradient(180deg, rgba(7, 17, 34, 0.95), rgba(6, 22, 44, 0.95));
+      color: #d3e8ff;
+      font-family: "Barlow Condensed", sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0 14px;
+    }
+
+    .lock-btn.active {
+      border-color: rgba(34, 197, 94, 0.8);
+      color: #9bffca;
+      box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.62);
+    }
+
+    .layout-panel {
+      position: absolute;
+      right: clamp(8px, 1.7vw, 12px);
+      bottom: clamp(58px, 10vh, 84px);
+      width: min(92vw, 360px);
+      z-index: 14;
+      display: none;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(121, 173, 255, 0.42);
+      background: rgba(6, 15, 31, 0.95);
+      backdrop-filter: blur(10px);
+    }
+
+    .layout-panel.active {
+      display: grid;
+    }
+
+    .layout-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Barlow Condensed", sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.95rem;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .layout-row {
+      display: grid;
+      grid-template-columns: 70px 1fr 52px;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.84rem;
+      color: #cde7ff;
+    }
+
+    .layout-select,
+    .layout-range {
+      width: 100%;
+      background: rgba(8, 17, 34, 0.86);
+      border: 1px solid rgba(121, 173, 255, 0.35);
+      border-radius: 8px;
+      color: #e6f3ff;
+      padding: 6px;
+    }
+
+    .layout-range {
+      padding: 0;
+      accent-color: #00d0ff;
+    }
+
+    .layout-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .layout-actions .btn {
+      min-width: 0;
+      padding: 9px;
+      font-size: 0.82rem;
+    }
+
+    .layout-profiles {
+      border-top: 1px solid rgba(121, 173, 255, 0.28);
+      padding-top: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .layout-profile-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .layout-profile-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 86px;
+      overflow: auto;
+    }
+
+    .layout-profile-pill {
+      border: 1px solid rgba(121, 173, 255, 0.38);
+      background: rgba(8, 17, 34, 0.86);
+      color: #dbeeff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-family: "Barlow Condensed", sans-serif;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    @media (orientation: portrait) {
+      .hud-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .lock-btn {
+        min-height: 46px;
+        width: 100%;
+      }
+
+      .layout-btn {
+        width: 100%;
+      }
+
+      .layout-panel {
+        right: 8px;
+        left: 8px;
+        width: auto;
+      }
+    }
+
+    @media (max-height: 680px) {
+      .controller-shell {
+        padding: 8px;
+        gap: 7px;
+      }
+
+      .stage {
+        gap: 7px;
+      }
+
+      .game-btn {
+        min-height: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="lobbyScreen" class="screen active">
+    <div class="lobby-wrap">
+      <div class="card">
+        <h1 class="heading">LOGAN's VController</h1>
+        <p class="sub">Scan the dashboard QR, then claim a slot. Host is auto-detected.</p>
+      </div>
+
+      <div class="card row">
+        <input id="serverInput" class="text-input" placeholder="Host auto-detected (edit only if needed)" autocomplete="off">
+        <button id="connectBtn" class="btn primary">Connect</button>
+      </div>
+
+      <div class="card">
+        <div id="connState" class="status-pill">Disconnected</div>
+        <div id="slotGrid" class="slot-grid"></div>
+      </div>
+
+      <div class="card row">
+        <input id="nameInput" class="text-input" placeholder="Player name" maxlength="24" autocomplete="off">
+        <button id="joinBtn" class="btn secondary">Join Game</button>
+      </div>
+
+      <div class="card players-list" id="playersList"></div>
+    </div>
+  </section>
+
+  <section id="controllerScreen" class="screen">
+    <div class="controller-shell">
+      <div id="pingMini" class="ping-mini">-- ms</div>
+
+      <div class="stage">
+        <button class="game-btn abs-btn btn-lt layout-item" data-btn="LT" data-layout-key="LT">LT</button>
+        <button class="game-btn abs-btn btn-lb layout-item" data-btn="LB" data-layout-key="LB">LB</button>
+        <button class="game-btn abs-btn btn-rt layout-item" data-btn="RT" data-layout-key="RT">RT</button>
+        <button class="game-btn abs-btn btn-rb layout-item" data-btn="RB" data-layout-key="RB">RB</button>
+
+        <button class="game-btn abs-btn btn-guid layout-item" data-btn="TAUNT" data-layout-key="TAUNT">Guid</button>
+        <button class="game-btn abs-btn btn-back layout-item" data-btn="BACK" data-layout-key="BACK">Back</button>
+        <button class="game-btn abs-btn btn-start layout-item" data-btn="START" data-layout-key="START">Start</button>
+
+        <button class="game-btn abs-btn btn-rs layout-item" data-btn="RS" data-layout-key="RS">RS</button>
+        <button class="game-btn abs-btn btn-ls layout-item" data-btn="LS" data-layout-key="LS">LS</button>
+
+        <div class="stick-zone-abs left-stick-abs layout-item" id="leftStickZone" data-layout-key="LEFT_STICK">
+          <div id="leftStickKnob" class="stick-knob-abs"></div>
+        </div>
+
+        <div class="stick-zone-abs right-stick-abs layout-item" id="rightStickZone" data-layout-key="RIGHT_STICK">
+          <div id="rightStickKnob" class="stick-knob-abs"></div>
+        </div>
+
+        <button class="game-btn abs-btn btn-y layout-item" data-btn="Y" data-layout-key="Y">Y</button>
+        <button class="game-btn abs-btn btn-x layout-item" data-btn="X" data-layout-key="X">X</button>
+        <button class="game-btn abs-btn btn-a layout-item" data-btn="A" data-layout-key="A">A</button>
+        <button class="game-btn abs-btn btn-b layout-item" data-btn="B" data-layout-key="B">B</button>
+      </div>
+
+      <div class="hud">
+        <div class="hud-actions">
+          <button id="layoutBtn" class="layout-btn" type="button">Layout</button>
+          <button id="lockBtn" class="lock-btn" type="button">Screen Lock</button>
+        </div>
+      </div>
+
+      <div id="layoutPanel" class="layout-panel">
+        <div class="layout-head">
+          <span>Layout Editor</span>
+          <span id="layoutSlotText">P-</span>
+        </div>
+
+        <select id="layoutTarget" class="layout-select"></select>
+
+        <div class="layout-grid">
+          <label class="layout-row" for="layoutX">
+            <span>X</span>
+            <input id="layoutX" class="layout-range" type="range" min="-220" max="220" step="1" value="0">
+            <span id="layoutXVal">0</span>
+          </label>
+
+          <label class="layout-row" for="layoutY">
+            <span>Y</span>
+            <input id="layoutY" class="layout-range" type="range" min="-220" max="220" step="1" value="0">
+            <span id="layoutYVal">0</span>
+          </label>
+
+          <label class="layout-row" for="layoutScale">
+            <span>Size</span>
+            <input id="layoutScale" class="layout-range" type="range" min="55" max="190" step="1" value="100">
+            <span id="layoutScaleVal">100%</span>
+          </label>
+        </div>
+
+        <div class="layout-actions">
+          <button id="layoutSaveBtn" class="btn primary" type="button">Save</button>
+          <button id="layoutResetBtn" class="btn secondary" type="button">Reset Item</button>
+          <button id="layoutResetAllBtn" class="btn secondary" type="button">Reset All</button>
+          <button id="layoutCloseBtn" class="btn secondary" type="button">Close</button>
+        </div>
+
+        <div class="layout-profiles">
+          <div class="layout-head">
+            <span>Profile Presets</span>
+            <span>Named</span>
+          </div>
+
+          <div class="layout-profile-row">
+            <input id="layoutProfileName" class="layout-select" type="text" placeholder="Profile name (e.g. Arjun-fast)">
+            <button id="layoutProfileSaveBtn" class="btn primary" type="button">Save Profile</button>
+          </div>
+
+          <div id="layoutProfileList" class="layout-profile-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const slotColors = {
+      1: "#d4af37",
+      2: "#3a86ff",
+      3: "#ef233c",
+      4: "#2a9d8f",
+      5: "#8a2be2",
+      6: "#ff8c00"
+    };
+
+    const slotModes = {
+      1: "GAMEPAD",
+      2: "GAMEPAD",
+      3: "GAMEPAD",
+      4: "GAMEPAD",
+      5: "GAMEPAD",
+      6: "GAMEPAD"
+    };
+
+    const LAYOUT_KEYS = [
+      "LT", "LB", "RT", "RB", "TAUNT", "BACK", "START",
+      "X", "Y", "B", "A", "LEFT_STICK", "RIGHT_STICK", "LS", "RS"
+    ];
+
+    const LAYOUT_LABELS = {
+      LT: "Left Trigger", LB: "Left Bumper", RT: "Right Trigger", RB: "Right Bumper",
+      TAUNT: "Guide", BACK: "Back", START: "Start",
+      X: "X", Y: "Y", B: "B", A: "A",
+      LEFT_STICK: "Left Stick", RIGHT_STICK: "Right Stick",
+      LS: "Left Stick Click", RS: "Right Stick Click"
+    };
+
+    const state = {
+      ws: null,
+      serverIp: resolveInitialServerIp(),
+      connected: false,
+      selectedSlot: 1,
+      joinedSlot: null,
+      reconnectTimer: null,
+      wakeLock: null,
+      players: [],
+      playerName: localStorage.getItem("wwe_player_name") || "",
+      ping: null,
+      axisLoop: null,
+      screenLocked: false,
+      layoutPanelOpen: false,
+      selectedLayoutKey: "LT",
+      layout: createDefaultLayout(),
+      layoutProfiles: [],
+      pressedButtons: new Set(),
+      stickControls: [],
+      sticks: {
+        left: { active: false, x: 0, y: 0 },
+        right: { active: false, x: 0, y: 0 }
+      }
+    };
+
+    const lobbyScreen = document.getElementById("lobbyScreen");
+    const controllerScreen = document.getElementById("controllerScreen");
+    const serverInput = document.getElementById("serverInput");
+    const nameInput = document.getElementById("nameInput");
+    const connectBtn = document.getElementById("connectBtn");
+    const joinBtn = document.getElementById("joinBtn");
+    const connState = document.getElementById("connState");
+    const slotGrid = document.getElementById("slotGrid");
+    const playersList = document.getElementById("playersList");
+    const pingMini = document.getElementById("pingMini");
+    const layoutBtn = document.getElementById("layoutBtn");
+    const layoutPanel = document.getElementById("layoutPanel");
+    const layoutSlotText = document.getElementById("layoutSlotText");
+    const layoutTarget = document.getElementById("layoutTarget");
+    const layoutX = document.getElementById("layoutX");
+    const layoutY = document.getElementById("layoutY");
+    const layoutScale = document.getElementById("layoutScale");
+    const layoutXVal = document.getElementById("layoutXVal");
+    const layoutYVal = document.getElementById("layoutYVal");
+    const layoutScaleVal = document.getElementById("layoutScaleVal");
+    const layoutSaveBtn = document.getElementById("layoutSaveBtn");
+    const layoutResetBtn = document.getElementById("layoutResetBtn");
+    const layoutResetAllBtn = document.getElementById("layoutResetAllBtn");
+    const layoutCloseBtn = document.getElementById("layoutCloseBtn");
+    const layoutProfileName = document.getElementById("layoutProfileName");
+    const layoutProfileSaveBtn = document.getElementById("layoutProfileSaveBtn");
+    const layoutProfileList = document.getElementById("layoutProfileList");
+    const lockBtn = document.getElementById("lockBtn");
+
+    serverInput.value = state.serverIp;
+    nameInput.value = state.playerName;
+
+    buildSlotGrid();
+    initLayoutEditor();
+    wireButtons();
+    setupSticks();
+    bindLockControls();
+    setConnectionState(false);
+    applyLayoutToUi();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    connectBtn.addEventListener("touchstart", (ev) => {
+      ev.preventDefault();
+      connect();
+    }, { passive: false });
+
+    joinBtn.addEventListener("touchstart", (ev) => {
+      ev.preventDefault();
+      joinGame();
+    }, { passive: false });
+
+    connectBtn.addEventListener("click", () => connect());
+    joinBtn.addEventListener("click", joinGame);
+
+    if (state.serverIp) {
+      connect();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && state.joinedSlot) {
+        requestWakeLock();
+        if (state.screenLocked) {
+          enforceScreenLock();
+        }
+      }
+    });
+
+    function connect(preferredHost) {
+      const ip = normalizeHost(preferredHost || serverInput.value || state.serverIp);
+      if (!ip) {
+        return;
+      }
+
+      state.serverIp = ip;
+      serverInput.value = ip;
+      localStorage.setItem("logans_vcontroller_server_ip", ip);
+
+      if (state.ws && state.ws.readyState <= 1) {
+        state.ws.close();
+      }
+
+      const ws = new WebSocket(`ws://${ip}:3000`);
+      state.ws = ws;
+
+      ws.addEventListener("open", () => {
+        setConnectionState(true);
+        ws.send(JSON.stringify({ type: "hello", role: "phone" }));
+        ws.send(JSON.stringify({ type: "state_request" }));
+      });
+
+      ws.addEventListener("message", (event) => {
+        let msg;
+        try {
+          msg = JSON.parse(event.data);
+        } catch (_) {
+          return;
+        }
+        handleMessage(msg);
+      });
+
+      ws.addEventListener("close", () => {
+        setConnectionState(false);
+        scheduleReconnect();
+      });
+
+      ws.addEventListener("error", () => {
+        setConnectionState(false);
+      });
+    }
+
+    function scheduleReconnect() {
+      clearTimeout(state.reconnectTimer);
+      if (!state.serverIp) {
+        return;
+      }
+      state.reconnectTimer = setTimeout(() => connect(state.serverIp), 1200);
+    }
+
+    function handleMessage(msg) {
+      if (msg.type === "welcome" && msg.connection) {
+        const host = normalizeHost(msg.connection.host || "");
+        if (host && !isRoutableHost(state.serverIp)) {
+          state.serverIp = host;
+          serverInput.value = host;
+          localStorage.setItem("logans_vcontroller_server_ip", host);
+        }
+        return;
+      }
+
+      if (msg.type === "lobby_update" && Array.isArray(msg.players)) {
+        state.players = msg.players;
+        renderPlayers();
+        if (state.joinedSlot) {
+          const me = msg.players.find((p) => p.slot === state.joinedSlot);
+          if (me && Number.isFinite(me.ping)) {
+            updateLatency(me.ping);
+          }
+        }
+        return;
+      }
+
+      if (msg.type === "joined") {
+        state.joinedSlot = msg.slot;
+        if (msg.layout) {
+          state.layout = normalizeLayout(msg.layout);
+          applyLayoutToUi();
+          syncLayoutInputs();
+        }
+        const color = slotColors[msg.slot] || "#00d0ff";
+        document.documentElement.style.setProperty("--accent", color);
+        lobbyScreen.classList.remove("active");
+        controllerScreen.classList.add("active");
+        layoutSlotText.textContent = `P${msg.slot}`;
+        enterFullscreen();
+        requestWakeLock();
+        return;
+      }
+
+      if (msg.type === "layout_update" && Number(msg.slot) === Number(state.joinedSlot) && msg.layout) {
+        state.layout = normalizeLayout(msg.layout);
+        applyLayoutToUi();
+        syncLayoutInputs();
+        return;
+      }
+
+      if (msg.type === "layout_saved" && Number(msg.slot) === Number(state.joinedSlot)) {
+        pulseState("Layout saved");
+        return;
+      }
+
+      if (msg.type === "layout_profiles" && Array.isArray(msg.profiles)) {
+        state.layoutProfiles = msg.profiles.map((item) => {
+          if (typeof item === "string") {
+            return {
+              id: item,
+              name: item,
+              owner: "Shared",
+              updatedAt: 0
+            };
+          }
+          return {
+            id: String(item.id || ""),
+            name: String(item.name || "Profile"),
+            owner: String(item.owner || "Shared"),
+            updatedAt: Number(item.updatedAt) || 0
+          };
+        });
+        renderLayoutProfiles();
+        return;
+      }
+
+      if (msg.type === "layout_profile_saved") {
+        pulseState(`Profile saved: ${msg.name}`);
+        return;
+      }
+
+      if (msg.type === "layout_profile_loaded") {
+        pulseState(`Profile loaded: ${msg.name} (${msg.owner || "Shared"})`);
+        return;
+      }
+
+      if (msg.type === "error" && msg.message) {
+        pulseState(String(msg.message));
+        return;
+      }
+
+      if (msg.type === "input_drop") {
+        pulseState("Virtual Xbox controller not ready");
+        return;
+      }
+
+      if (msg.type === "heartbeat") {
+        if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+          state.ws.send(JSON.stringify({ type: "heartbeat_ack", ts: msg.ts }));
+        }
+      }
+
+      if (msg.type === "force_disconnect") {
+        releaseAllControls();
+        setScreenLock(false);
+        state.joinedSlot = null;
+        controllerScreen.classList.remove("active");
+        lobbyScreen.classList.add("active");
+      }
+
+      if (msg.type === "keymap_update" && Number(msg.slot) === Number(state.joinedSlot)) {
+        pulseState("Keymap updated");
+      }
+
+      if (msg.type === "rumble" && Number(msg.slot) === Number(state.joinedSlot)) {
+        const str = msg.large > msg.small ? msg.large : msg.small;
+        if (str > 0) {
+           const time = Math.min(250, 50 + (str / 255) * 200);
+           if (navigator.vibrate) navigator.vibrate(time);
+        }
+      }
+    }
+
+    function joinGame() {
+      if (!state.ws || state.ws.readyState !== WebSocket.OPEN) {
+        return;
+      }
+
+      const name = (nameInput.value || "").trim() || `Player ${state.selectedSlot}`;
+      localStorage.setItem("wwe_player_name", name);
+      state.playerName = name;
+
+      state.ws.send(JSON.stringify({
+        type: "join",
+        slot: state.selectedSlot,
+        name
+      }));
+    }
+
+    function renderPlayers() {
+      if (!state.players.length) {
+        playersList.innerHTML = '<div class="sub">No players connected yet.</div>';
+        return;
+      }
+
+      playersList.innerHTML = state.players
+        .filter((p) => p.connected)
+        .map((p) => {
+          return `<div class="players-item">
+            <div>
+              <div style="font-family:'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:${p.color};">P${p.slot} ${escapeHtml(p.name)}</div>
+              <div class="sub">${p.mode} • ${Number.isFinite(p.ping) ? p.ping + "ms" : "--"}</div>
+            </div>
+            <div class="status-pill">Connected</div>
+          </div>`;
+        })
+        .join("") || '<div class="sub">No players connected yet.</div>';
+    }
+
+    function buildSlotGrid() {
+      slotGrid.innerHTML = "";
+      for (let slot = 1; slot <= 6; slot += 1) {
+        const btn = document.createElement("button");
+        btn.className = "slot-btn" + (slot === state.selectedSlot ? " active" : "");
+        btn.dataset.slot = String(slot);
+        btn.innerHTML = `<div class="slot-head"><span style="color:${slotColors[slot]}">P${slot}</span><span>${slotModes[slot]}</span></div><div class="slot-mode">${slotModes[slot]}</div>`;
+
+        btn.addEventListener("touchstart", (ev) => {
+          ev.preventDefault();
+          selectSlot(slot);
+        }, { passive: false });
+
+        btn.addEventListener("click", () => selectSlot(slot));
+        slotGrid.appendChild(btn);
+      }
+    }
+
+    function selectSlot(slot) {
+      state.selectedSlot = slot;
+      [...slotGrid.querySelectorAll(".slot-btn")].forEach((el) => {
+        el.classList.toggle("active", Number(el.dataset.slot) === slot);
+      });
+      document.documentElement.style.setProperty("--accent", slotColors[slot]);
+    }
+
+    function wireButtons() {
+      const buttons = [...document.querySelectorAll(".game-btn[data-btn]")];
+      for (const btnEl of buttons) {
+        const btn = btnEl.dataset.btn;
+
+        const press = (ev) => {
+          ev.preventDefault();
+          btnEl.classList.add("pressed");
+          state.pressedButtons.add(btn);
+          vibrate();
+        };
+
+        const release = (ev) => {
+          ev.preventDefault();
+          btnEl.classList.remove("pressed");
+          state.pressedButtons.delete(btn);
+        };
+
+        btnEl.addEventListener("touchstart", press, { passive: false });
+        btnEl.addEventListener("touchend", release, { passive: false });
+        btnEl.addEventListener("touchcancel", release, { passive: false });
+      }
+    }
+
+    function setupSticks() {
+      const left = setupStick("left", "leftStickZone", "leftStickKnob");
+      const right = setupStick("right", "rightStickZone", "rightStickKnob");
+      state.stickControls = [left, right];
+
+      window.addEventListener("resize", () => {
+        left.updateKnob();
+        right.updateKnob();
+      });
+      beginBatchLoop();
+    }
+
+    function beginBatchLoop() {
+      if (state.batchLoop) return;
+      let lastSend = 0;
+      let lastStateStr = "";
+
+      const tick = (now) => {
+        if (!state.joinedSlot || !state.ws || state.ws.readyState !== 1) {
+          state.batchLoop = requestAnimationFrame(tick);
+          return;
+        }
+
+        if (now - lastSend > 15) { // ~60 FPS
+          const payload = {
+            type: "batch",
+            slot: state.joinedSlot,
+            btn: Array.from(state.pressedButtons),
+            lx: state.sticks.left.x,
+            ly: state.sticks.left.y,
+            rx: state.sticks.right.x,
+            ry: state.sticks.right.y,
+            ts: Date.now()
+          };
+          
+          const stateStr = JSON.stringify(payload);
+          if (stateStr !== lastStateStr) {
+             state.ws.send(stateStr);
+             lastStateStr = stateStr;
+          } else if (now - lastSend > 1000) {
+             // Keepalive equivalent heartbeat ping for unchanged controller states
+             state.ws.send(stateStr);
+          }
+          lastSend = now;
+        }
+        state.batchLoop = requestAnimationFrame(tick);
+      };
+      state.batchLoop = requestAnimationFrame(tick);
+    }
+
+    function setupStick(stickName, zoneId, knobId) {
+      const zone = document.getElementById(zoneId);
+      const knob = document.getElementById(knobId);
+      let touchId = null;
+
+      const updateKnob = () => {
+        const radius = zone.clientWidth * 0.45; // Expanded from 0.36 for proportional walking
+        const stick = state.sticks[stickName];
+        knob.style.transform = `translate(${stick.x * radius}px, ${stick.y * radius}px)`;
+      };
+
+      const updateFromTouch = (touch) => {
+        const rect = zone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = touch.clientX - cx;
+        const dy = touch.clientY - cy;
+        const radius = rect.width * 0.45; // Expand sensitivity ring
+        const dist = Math.hypot(dx, dy);
+        const scale = dist > radius ? radius / dist : 1;
+
+        const stick = state.sticks[stickName];
+        stick.x = clamp((dx * scale) / radius, -1, 1);
+        stick.y = clamp((dy * scale) / radius, -1, 1);
+        updateKnob();
+      };
+
+      zone.addEventListener("touchstart", (ev) => {
+        ev.preventDefault();
+        const touch = ev.changedTouches[0];
+        touchId = touch.identifier;
+        const stick = state.sticks[stickName];
+        stick.active = true;
+        vibrate();
+        updateFromTouch(touch);
+      }, { passive: false });
+
+      zone.addEventListener("touchmove", (ev) => {
+        ev.preventDefault();
+        const touch = [...ev.changedTouches].find((t) => t.identifier === touchId);
+        if (!touch) {
+          return;
+        }
+        updateFromTouch(touch);
+      }, { passive: false });
+
+      const endStick = (ev) => {
+        ev.preventDefault();
+        const touch = [...ev.changedTouches].find((t) => t.identifier === touchId);
+        if (!touch) {
+          return;
+        }
+
+        touchId = null;
+        const stick = state.sticks[stickName];
+        stick.active = false;
+        stick.x = 0;
+        stick.y = 0;
+        updateKnob();
+      };
+
+      zone.addEventListener("touchend", endStick, { passive: false });
+      zone.addEventListener("touchcancel", endStick, { passive: false });
+      updateKnob();
+
+      return {
+        updateKnob,
+        reset() {
+          const stick = state.sticks[stickName];
+          stick.active = false;
+          stick.x = 0;
+          stick.y = 0;
+          updateKnob();
+        }
+      };
+    }
+
+    function bindLockControls() {
+      const toggleLayoutPanel = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        state.layoutPanelOpen = !state.layoutPanelOpen;
+        layoutPanel.classList.toggle("active", state.layoutPanelOpen);
+        layoutBtn.classList.toggle("active", state.layoutPanelOpen);
+      };
+
+      const toggleLock = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        setScreenLock(!state.screenLocked);
+      };
+
+      layoutBtn.addEventListener("touchstart", toggleLayoutPanel, { passive: false });
+      layoutBtn.addEventListener("click", toggleLayoutPanel);
+      lockBtn.addEventListener("touchstart", toggleLock, { passive: false });
+      lockBtn.addEventListener("pointerdown", toggleLock);
+      lockBtn.addEventListener("click", toggleLock);
+    }
+
+    function initLayoutEditor() {
+      layoutTarget.innerHTML = LAYOUT_KEYS.map((key) => {
+        return `<option value="${key}">${LAYOUT_LABELS[key] || key}</option>`;
+      }).join("");
+
+      layoutTarget.value = state.selectedLayoutKey;
+      syncLayoutInputs();
+
+      const updateLayoutFromInputs = () => {
+        const key = state.selectedLayoutKey;
+        state.layout[key] = {
+          x: clamp(Number(layoutX.value) || 0, -220, 220),
+          y: clamp(Number(layoutY.value) || 0, -220, 220),
+          scale: clamp((Number(layoutScale.value) || 100) / 100, 0.55, 1.9)
+        };
+        applyLayoutToUi();
+        syncLayoutInputs();
+      };
+
+      layoutTarget.addEventListener("change", () => {
+        state.selectedLayoutKey = layoutTarget.value;
+        syncLayoutInputs();
+      });
+
+      layoutX.addEventListener("input", updateLayoutFromInputs);
+      layoutY.addEventListener("input", updateLayoutFromInputs);
+      layoutScale.addEventListener("input", updateLayoutFromInputs);
+
+      layoutSaveBtn.addEventListener("click", () => {
+        if (!state.ws || state.ws.readyState !== WebSocket.OPEN || !state.joinedSlot) {
+          pulseState("Join first");
+          return;
+        }
+
+        state.ws.send(JSON.stringify({
+          type: "layout_save",
+          slot: state.joinedSlot,
+          layout: state.layout,
+          ts: Date.now()
+        }));
+      });
+
+      layoutResetBtn.addEventListener("click", () => {
+        const key = state.selectedLayoutKey;
+        state.layout[key] = { x: 0, y: 0, scale: 1 };
+        applyLayoutToUi();
+        syncLayoutInputs();
+      });
+
+      layoutResetAllBtn.addEventListener("click", () => {
+        state.layout = createDefaultLayout();
+        applyLayoutToUi();
+        syncLayoutInputs();
+      });
+
+      layoutProfileSaveBtn.addEventListener("click", () => {
+        if (!state.ws || state.ws.readyState !== WebSocket.OPEN || !state.joinedSlot) {
+          pulseState("Join first");
+          return;
+        }
+
+        const profileName = String(layoutProfileName.value || "").trim();
+        if (!profileName) {
+          pulseState("Profile name required");
+          return;
+        }
+
+        state.ws.send(JSON.stringify({
+          type: "layout_profile_save",
+          slot: state.joinedSlot,
+          name: profileName,
+          layout: state.layout,
+          ts: Date.now()
+        }));
+        layoutProfileName.value = "";
+      });
+
+      layoutCloseBtn.addEventListener("click", () => {
+        state.layoutPanelOpen = false;
+        layoutPanel.classList.remove("active");
+        layoutBtn.classList.remove("active");
+      });
+    }
+
+    function renderLayoutProfiles() {
+      layoutProfileList.innerHTML = "";
+      if (!state.layoutProfiles.length) {
+        layoutProfileList.innerHTML = '<span class="sub">No profiles yet.</span>';
+        return;
+      }
+
+      for (const profile of state.layoutProfiles) {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "layout-profile-pill";
+        pill.textContent = `${profile.name} • ${profile.owner}`;
+        pill.addEventListener("click", () => {
+          if (!state.ws || state.ws.readyState !== WebSocket.OPEN || !state.joinedSlot) {
+            pulseState("Join first");
+            return;
+          }
+
+          state.ws.send(JSON.stringify({
+            type: "layout_profile_load",
+            slot: state.joinedSlot,
+            id: profile.id,
+            name: profile.name,
+            ts: Date.now()
+          }));
+        });
+        layoutProfileList.appendChild(pill);
+      }
+    }
+
+    function syncLayoutInputs() {
+      const key = state.selectedLayoutKey;
+      const entry = state.layout[key] || { x: 0, y: 0, scale: 1 };
+      layoutTarget.value = key;
+      layoutX.value = String(Math.round(entry.x));
+      layoutY.value = String(Math.round(entry.y));
+      layoutScale.value = String(Math.round(entry.scale * 100));
+      layoutXVal.textContent = `${Math.round(entry.x)}`;
+      layoutYVal.textContent = `${Math.round(entry.y)}`;
+      layoutScaleVal.textContent = `${Math.round(entry.scale * 100)}%`;
+      layoutSlotText.textContent = state.joinedSlot ? `P${state.joinedSlot}` : "P-";
+    }
+
+    function applyLayoutToUi() {
+      for (const key of LAYOUT_KEYS) {
+        const node = document.querySelector(`[data-layout-key="${key}"]`);
+        if (!node) {
+          continue;
+        }
+        const entry = state.layout[key] || { x: 0, y: 0, scale: 1 };
+        node.style.setProperty("--layout-x", `${entry.x}px`);
+        node.style.setProperty("--layout-y", `${entry.y}px`);
+        node.style.setProperty("--layout-scale", `${entry.scale}`);
+      }
+    }
+
+    function createDefaultLayout() {
+      const layout = {};
+      for (const key of LAYOUT_KEYS) {
+        layout[key] = { x: 0, y: 0, scale: 1 };
+      }
+      return layout;
+    }
+
+    function normalizeLayout(rawLayout) {
+      const layout = createDefaultLayout();
+      if (!rawLayout || typeof rawLayout !== "object") {
+        return layout;
+      }
+
+      for (const key of LAYOUT_KEYS) {
+        const value = rawLayout[key] || {};
+        layout[key] = {
+          x: clamp(Number(value.x) || 0, -220, 220),
+          y: clamp(Number(value.y) || 0, -220, 220),
+          scale: clamp(Number(value.scale) || 1, 0.55, 1.9)
+        };
+      }
+
+      return layout;
+    }
+
+    function setScreenLock(nextLocked) {
+      const locked = Boolean(nextLocked);
+      if (state.screenLocked === locked) {
+        return;
+      }
+
+      state.screenLocked = locked;
+      lockBtn.classList.toggle("active", locked);
+      lockBtn.textContent = locked ? "Screen Locked" : "Screen Lock";
+
+      if (locked) {
+        enforceScreenLock();
+        pulseState("Screen lock enabled");
+      } else {
+        releaseScreenLockResources();
+        pulseState("Screen lock disabled");
+      }
+    }
+
+    function enforceScreenLock() {
+      if (!state.joinedSlot) {
+        return;
+      }
+
+      enterFullscreen();
+      requestWakeLock();
+      tryLockOrientation();
+    }
+
+    async function tryLockOrientation() {
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape");
+        }
+      } catch (_) {
+      }
+    }
+
+    function releaseScreenLockResources() {
+      try {
+        if (screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
+        }
+      } catch (_) {
+      }
+
+      try {
+        if (state.wakeLock) {
+          state.wakeLock.release();
+          state.wakeLock = null;
+        }
+      } catch (_) {
+      }
+    }
+
+    function releaseAllControls() {
+      const buttons = [...document.querySelectorAll(".game-btn[data-btn]")];
+      buttons.forEach((btn) => btn.classList.remove("pressed"));
+
+      state.pressedButtons.clear();
+
+      for (const stickControl of state.stickControls) {
+        stickControl.reset();
+      }
+    }
+
+    function setConnectionState(connected) {
+      state.connected = connected;
+      connState.textContent = connected ? "Connected" : "Disconnected";
+      connState.style.borderColor = connected ? "rgba(34,197,94,.65)" : "rgba(239,68,68,.65)";
+      connState.style.color = connected ? "#86efac" : "#fca5a5";
+    }
+
+    function updateLatency(ms) {
+      state.ping = ms;
+      pingMini.textContent = `${ms} ms`;
+      if (ms <= 45) {
+        pingMini.style.color = "#86efac";
+        pingMini.style.borderColor = "rgba(34, 197, 94, 0.5)";
+      } else if (ms <= 75) {
+        pingMini.style.color = "#fcd34d";
+        pingMini.style.borderColor = "rgba(245, 158, 11, 0.5)";
+      } else {
+        pingMini.style.color = "#fca5a5";
+        pingMini.style.borderColor = "rgba(239, 68, 68, 0.5)";
+      }
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          state.wakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch (_) {
+      }
+    }
+
+    async function enterFullscreen() {
+      try {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (_) {
+      }
+    }
+
+    function pulseState(text) {
+      connState.textContent = text;
+      setTimeout(() => {
+        connState.textContent = state.connected ? "Connected" : "Disconnected";
+      }, 900);
+    }
+
+    function vibrate() {
+      if (navigator.vibrate) {
+        navigator.vibrate(18);
+      }
+    }
+
+    function resolveInitialServerIp() {
+      const params = new URLSearchParams(location.search);
+      const fromQuery = normalizeHost(params.get("host") || params.get("ip") || "");
+      const fromPageHost = normalizeHost(location.hostname || "");
+      const fromStorage = normalizeHost(
+        localStorage.getItem("logans_vcontroller_server_ip")
+        || localStorage.getItem("logans_vconntroller_server_ip")
+        || localStorage.getItem("wwe_server_ip")
+        || ""
+      );
+
+      if (fromQuery) {
+        return fromQuery;
+      }
+      if (isRoutableHost(fromPageHost)) {
+        return fromPageHost;
+      }
+      return fromStorage;
+    }
+
+    function normalizeHost(input) {
+      return String(input || "")
+        .trim()
+        .replace(/^https?:\/\//i, "")
+        .replace(/\/.*$/, "")
+        .replace(/:\d+$/, "");
+    }
+
+    function isRoutableHost(host) {
+      const value = normalizeHost(host).toLowerCase();
+      if (!value) {
+        return false;
+      }
+      if (value === "localhost" || value === "0.0.0.0" || value === "::1") {
+        return false;
+      }
+      if (value.startsWith("127.")) {
+        return false;
+      }
+      return true;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+  </script>
+</body>
+</html>

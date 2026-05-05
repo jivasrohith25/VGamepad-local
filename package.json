@@ -1,0 +1,28 @@
+{
+  "name": "wwe2k25-phone-controller",
+  "version": "1.0.0",
+  "description": "A high-performance, low-latency mobile controller system for WWE 2K25 via local WiFi",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "wwe",
+    "wwe2k25",
+    "controller",
+    "gamepad",
+    "virtual-controller",
+    "websocket",
+    "udp"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "vgamepad": "npm:null@*",
+    "vigemclient": "^1.5.3"
+  }
+}
