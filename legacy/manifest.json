@@ -1,7 +1,7 @@
 {
-  "name": "VController Dashboard",
-  "short_name": "VGamepad",
-  "description": "Live local Wi-Fi controller connection to WWE.",
+  "name": "VController",
+  "short_name": "VController",
+  "description": "A local Wi-Fi phone controller with touch and motion steering.",
   "start_url": "./",
   "display": "fullscreen",
   "background_color": "#0b1018",

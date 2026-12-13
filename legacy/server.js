@@ -68,6 +68,8 @@ const LAYOUT_KEYS = [
   "RS"
 ];
 
+const MOTION_DEFAULTS = { sensitivity: 28, deadzone: 2.5 };
+
 const fileMap = {
   "": "controller.html",
   "index": "controller.html",
@@ -75,7 +77,9 @@ const fileMap = {
   "controller": "controller.html",
   "controller.html": "controller.html",
   "dashboard": "dashboard.html",
-  "dashboard.html": "dashboard.html"
+  "dashboard.html": "dashboard.html",
+  "sw.js": "sw.js",
+  "manifest.json": "manifest.json"
 };
 
 const state = {
@@ -100,7 +104,7 @@ for (let slot = 1; slot <= MAX_PLAYERS; slot += 1) {
     slot,
     name: `Player ${slot}`,
     color: SLOT_COLORS[slot],
-    mode: "GAMEPAD",
+    mode: "TOUCH",
     ping: null,
     connected: false,
     inputCount: 0,
@@ -351,6 +355,7 @@ function handleMessage(ws, msg) {
     ws.meta.slot = slot;
     player.ws = ws;
     player.connected = true;
+    player.mode = msg.mode === "MOTION" ? "MOTION" : "TOUCH";
     player.name = sanitizeName(msg.name || `Player ${slot}`);
 
     send(ws, {
@@ -418,6 +423,10 @@ function handleMessage(ws, msg) {
       send(ws, { type: "error", message: "Invalid layout slot" });
       return;
     }
+    if (ws.meta.role !== "dashboard" && !isAuthorizedWsSlot(ws, slot)) {
+      send(ws, { type: "error", message: "Unauthorized slot access" });
+      return;
+    }
 
     const layout = sanitizeLayout(msg.layout);
     state.players[slot].layout = layout;
@@ -441,6 +450,10 @@ function handleMessage(ws, msg) {
     }
     if (!Number.isInteger(slot) || slot < 1 || slot > MAX_PLAYERS) {
       send(ws, { type: "error", message: "Invalid layout profile slot" });
+      return;
+    }
+    if (ws.meta.role !== "dashboard" && !isAuthorizedWsSlot(ws, slot)) {
+      send(ws, { type: "error", message: "Unauthorized slot access" });
       return;
     }
 
@@ -467,6 +480,10 @@ function handleMessage(ws, msg) {
 
     if (!Number.isInteger(slot) || slot < 1 || slot > MAX_PLAYERS) {
       send(ws, { type: "error", message: "Invalid layout profile slot" });
+      return;
+    }
+    if (ws.meta.role !== "dashboard" && !isAuthorizedWsSlot(ws, slot)) {
+      send(ws, { type: "error", message: "Unauthorized slot access" });
       return;
     }
 
@@ -1230,6 +1247,8 @@ function getDefaultLayout() {
   for (const key of LAYOUT_KEYS) {
     out[key] = { x: 0, y: 0, scale: 1 };
   }
+  out.controls = {};
+  out.motion = { ...MOTION_DEFAULTS };
   return out;
 }
 
@@ -1249,6 +1268,21 @@ function sanitizeLayout(rawLayout) {
       scale: clamp(Number(value.scale) || 1, 0.55, 1.9)
     };
   }
+
+  const controls = input.controls && typeof input.controls === "object" ? input.controls : {};
+  out.controls = {};
+  for (const key of LAYOUT_KEYS) {
+    const mapped = String(controls[key] || key).toUpperCase();
+    if (BUTTONS.includes(mapped)) {
+      out.controls[key] = mapped;
+    }
+  }
+
+  const motion = input.motion && typeof input.motion === "object" ? input.motion : {};
+  out.motion = {
+    sensitivity: clamp(Number(motion.sensitivity) || MOTION_DEFAULTS.sensitivity, 10, 60),
+    deadzone: clamp(Number(motion.deadzone) || MOTION_DEFAULTS.deadzone, 0, 12)
+  };
 
   return out;
 }

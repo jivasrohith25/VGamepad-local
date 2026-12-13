@@ -1,7 +1,7 @@
-node_modules/
-build/
+dist/
 *.log
-profiles.json
 .DS_Store
 .vscode/
 .idea/
+legacy/node_modules/
+legacy/build/

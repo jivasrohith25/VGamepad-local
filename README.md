@@ -1,77 +1,88 @@
-<div align="center">
-  <h1>🎮 WWE 2K25 Phone Controller System</h1>
-  <p><strong>Transform your smartphone into a low-latency, high-performance controller for WWE 2K25 over local WiFi.</strong></p>
-  
-  [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-  [![Node.js](https://img.shields.io/badge/Node.js-LTS-green.svg)](https://nodejs.org/)
-  [![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey.svg)]()
-</div>
+# VController
 
-<hr />
+Turn Android phones into **Xbox 360 controllers and racing wheels** for Windows games, over Wi-Fi.
+No browser and no web server: a native **Android app (.apk)** talks directly to a native **Windows host (.exe)**,
+which creates virtual Xbox 360 pads through the ViGEmBus driver. Games see real XInput controllers.
 
-## ✨ Features
+## What's in the box
 
-- **Low-Latency Gameplay**: Utilizes lightweight WebSockets and UDP for near-instant input transmission.
-- **Virtual Gamepad Emulation**: Native integration with ViGEmBus driver to appear as authentic Xbox 360 controllers to the PC (Players 1 & 2).
-- **Multi-Player Support**: Supports up to 6 players simultaneously (Players 1-2 via Gamepad, Players 3-6 via Keyboard).
-- **Hassle-Free Pairing**: Auto-connect via a PC Dashboard QR code or direct copy-link (No IP typing required).
-- **Real-time Dashboard**: Monitor all connected devices, latency, and live input feeds directly from the host PC.
-- **Customizable Layouts**: Save and load custom remap profiles and control layouts dynamically.
+| | Phone app (`VController.apk`) | PC host (`VController.exe`) |
+|---|---|---|
+| Role | The controller in your hands | Turns phones into virtual Xbox 360 pads |
+| Pairing | Finds PCs on the Wi-Fi automatically, or type the IP | Shows LAN addresses, optional 4-digit PIN |
+| Live view | Ping, player slot, Xbox player number | Every player's sticks/buttons/triggers, ping, packet rate |
 
-## 📁 Architecture
+### Gamepad mode
+- Full Xbox layout: two analog sticks, D-pad (8-way), A/B/X/Y, LB/RB, LT/RT, Back/Start/Guide, LS/RS clicks
+- True multi-touch, so you can steer and press buttons at the same time
+- **Tilt steering** on the left stick X axis (toggle in the in-game menu). Touching the stick overrides the tilt
+- Stick deadzone and floating sticks (the stick centers where your thumb lands)
 
-- `server.js`: Node backend handling HTTP, WebSockets, UDP, driver integration, and application state.
-- `controller.html`: The mobile PWA/web UI that receives user input.
-- `dashboard.html`: Host PC monitoring UI.
-- `.bat` Scripts: One-click convenient launcher and terminator to manage ports and processes.
+### Racing wheel mode
+- Big on-screen wheel that turns with the phone
+- **Tilt steering** uses Android's gyroscope-fused orientation sensor (game rotation vector), so it is smooth and has no magnetic drift. Phones without a gyroscope fall back to gravity or accelerometer
+- Works in either landscape direction. Steering is measured as rotation around the screen, so holding the phone tilted back still steers correctly
+- **Drag-the-wheel** touch steering, with an adjustable lock-to-lock angle (90°–900°)
+- **Analog pedals**: slide your thumb for partial throttle or brake (sent as analog LT/RT). An on/off mode is also available
+- Optional **tilt pedals**: lean the phone forward to accelerate, back to brake
+- Gear −/+, handbrake, boost, camera, look back, reset, Back, Start. Every button can be remapped
+- Double-tap the wheel, or press the ⊙ button, to re-center
 
-## 🚀 Getting Started
+### Steering tuning (both modes)
+Range (tilt angle for full lock), deadzone, smoothing, response curve (aggressive / linear / precise), anti-deadzone
+(gets past a game's own inner deadzone) and invert. A live meter shows the output while you adjust.
 
-### Prerequisites
-1. **Node.js (LTS)** installed on your Windows PC.
-2. **ViGEmBus Driver** installed (for P1/P2 Gamepad support). Download from [ViGEmBus GitHub Releases](https://github.com/ViGEm/ViGEmBus/releases).
+### Layouts & profiles
+- **Edit layout**: drag any control, resize it, remap it to any Xbox action, or hide it
+- Opacity, press vibration and game rumble switches
+- Layouts are saved on the phone for each mode
+- **Shared profiles**: save a layout to the PC by name. Any player can load it, and the host lists and deletes them
 
-### Installation
+### Reliability
+- Input goes over UDP as a 24-byte binary frame at up to 125 Hz. Control messages go over TCP
+- Session token per join, so stray packets can't drive someone else's controller
+- Out-of-order and duplicate packets are discarded
+- **Fail-safe**: if a phone's input stops for 0.9 s, the host releases every button and centers the sticks. Nothing stays stuck
+- Quick taps are held for at least 35 ms so games never miss them
+- If Wi-Fi drops mid-game, the phone reconnects and rejoins the same slot. The host keeps the virtual pad plugged in (configurable), so the game doesn't lose the controller
+- **Force feedback**: game rumble is forwarded to the phone's vibration motor
+- Up to **8 players**. Windows shows the first 4 as Xbox player 1–4 through XInput
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/yourusername/wwe2k25-phone-controller.git
-   cd wwe2k25-phone-controller
-   ```
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-3. **Optional Modules (For extended support):**
-   - For gamepad support: `npm install vigemclient` (or `vgamepad`)
-   - For P3-P6 keyboard fallback support: `npm install robotjs` (requires C++ build tools & Python)
+## Setup
 
-### Usage
+1. **PC:** install the [ViGEmBus driver](https://github.com/nefarius/ViGEmBus/releases/latest) once.
+2. **PC:** run `dist\VController-Host\VController.exe`. Keep the whole folder together, because it needs `ViGEmClient.dll`
+   and `data\`. Allow it through Windows Firewall when asked, or click **Allow firewall** in the app.
+3. **Phone:** install `dist\VController.apk`. You may need to enable "install unknown apps".
+4. Put both devices on the same Wi-Fi and open the app. The PC appears in the list; tap it, pick a slot and a mode, then **Join**.
 
-**Quick Start:**
-Double-click `start-controller.bat`. This automatically handles stale ports, launches the server, and opens the dashboard.
+Ports: TCP 39500 (control), UDP 39501 (input), UDP 39502 (discovery).
 
-**Manual Start:**
-```bash
-node server.js
+## Building
+
+Requirements: Flutter (stable), Visual Studio with the C++ desktop workload, Android SDK, and JDK 17 or newer.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Test
 ```
 
-**Pairing your Phone:**
-1. Once running, the dashboard opens at `http://localhost:3002/dashboard`.
-2. Scan the **QR Code** shown on the screen using your phone's camera.
-3. Your phone will auto-connect to the server—you're ready to play!
+The script selects a JDK 17+ for Gradle, runs the tests, and writes `dist\VController.apk` and `dist\VController-Host\`.
+To build one target only: `cd app; flutter build windows` or `flutter build apk`.
 
-## ⚙️ Network & Ports
-Ensure both your PC and phone are on the **same WiFi network**. The server binds to the following ports:
-- **3000**: WebSocket (Real-time signaling)
-- **3001**: UDP (Low-latency input data)
-- **3002**: HTTP (Static files and dashboard UI)
+## Project layout
 
-## 🛠 Troubleshooting
+```
+app/                      Flutter project (one codebase → two native apps)
+  lib/main.dart           Windows → host UI, Android → phone UI
+  lib/shared/             wire protocol, steering math, theme
+  lib/host/               ViGEm FFI binding, server (discovery/TCP/UDP), dashboard
+  lib/phone/              discovery + client, controls, wheel, layout editor, settings
+  android/.../MainActivity.kt   sensors, vibration, keep-awake (no third-party plugins)
+  windows/vigem/ViGEmClient.dll bundled next to the exe
+  test/                   protocol, steering, min-hold, layout, and loopback server tests
+legacy/                   the old browser/Node.js version, kept for reference
+```
 
-* **Windows Firewall:** Ensure Node.js has network access. If phones fail to connect, manually allow TCP `3000`, TCP `3002`, and UDP `3001` in your firewall settings.
-* **Driver Errors:** You must run the `.bat` file or PowerShell as Administrator if you encounter permission issues connecting to the ViGEmBus virtual gamepad.
-* **robotjs Installation Fails:** Ensure you have Python and Visual Studio C++ Build Tools installed, which are required for `node-gyp` to compile native dependencies on Windows.
+## License
 
-## 📄 License
-This project is licensed under the [MIT License](LICENSE).
+MIT. See [LICENSE](LICENSE). ViGEmClient is © Nefarius Software Solutions, MIT licensed.

@@ -3,22 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>LOGAN's VController</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
+  <title>VController</title>
   <style>
     :root {
-      --bg: #050a16;
-      --panel: rgba(9, 16, 34, 0.9);
-      --panel-soft: rgba(11, 22, 42, 0.84);
-      --line: rgba(0, 198, 255, 0.48);
-      --text: #e8efff;
-      --muted: #8ea7d6;
-      --accent: #00d0ff;
+      --bg: #101214;
+      --panel: #181b1f;
+      --panel-soft: #20252a;
+      --line: #343b42;
+      --text: #f2f4f5;
+      --muted: #a4adb5;
+      --accent: #d7a84b;
       --good: #22c55e;
       --warn: #f59e0b;
       --bad: #ef4444;
+    }
+
+    .mapping-section {
+      display: grid;
+      gap: 8px;
+      border-top: 1px solid rgba(121, 173, 255, 0.28);
+      padding-top: 10px;
+    }
+
+    .mode-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mode-btn {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #20252a;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mode-btn.active {
+      color: #17130b;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .motion-overlay {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(24, 27, 31, 0.94);
+      color: var(--text);
+      font-size: 0.78rem;
+    }
+
+    .motion-overlay.active {
+      display: flex;
+    }
+
+    .motion-overlay span {
+      color: var(--muted);
+    }
+
+    .motion-mark {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      color: var(--accent);
+    }
+
+    .motion-overlay .btn {
+      min-width: 0;
+      padding: 6px 8px;
+      font-size: 0.72rem;
     }
 
     * {
@@ -36,10 +103,7 @@
       overflow: hidden;
       color: var(--text);
       font-family: "Barlow", sans-serif;
-      background:
-        radial-gradient(circle at 16% 24%, rgba(0, 208, 255, 0.14), transparent 34%),
-        radial-gradient(circle at 84% 78%, rgba(24, 83, 255, 0.2), transparent 42%),
-        linear-gradient(120deg, #030916 0%, #03102a 38%, #052438 100%);
+      background: var(--bg);
     }
 
     .screen {
@@ -54,19 +118,18 @@
     }
 
     .card {
-      background: linear-gradient(180deg, rgba(9, 16, 33, 0.9), rgba(6, 12, 24, 0.9));
-      border: 1px solid rgba(123, 176, 255, 0.26);
-      border-radius: 14px;
-      padding: 12px;
-      backdrop-filter: blur(8px);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
     }
 
     .heading {
       margin: 0;
-      font-size: 1.5rem;
-      letter-spacing: 0.08em;
+      font-size: 1.35rem;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      font-family: "Barlow Condensed", sans-serif;
+      font-family: "Segoe UI", sans-serif;
     }
 
     .sub {
@@ -87,37 +150,36 @@
       width: 100%;
       padding: 12px;
       border-radius: 10px;
-      background: rgba(8, 15, 30, 0.78);
-      border: 1px solid rgba(121, 173, 255, 0.34);
+      background: #101214;
+      border: 1px solid var(--line);
       color: #f1f6ff;
     }
 
     .btn {
-      border-radius: 10px;
+      border-radius: 6px;
       padding: 12px 14px;
       min-width: 100px;
-      font-family: "Barlow Condensed", sans-serif;
+      font-family: "Segoe UI", sans-serif;
       text-transform: uppercase;
       letter-spacing: 0.07em;
       font-weight: 800;
-      background: linear-gradient(180deg, rgba(4, 17, 36, 0.95), rgba(5, 25, 50, 0.95));
-      border: 1px solid rgba(0, 208, 255, 0.46);
+      background: #252b30;
+      border: 1px solid var(--line);
       color: #d9f2ff;
     }
 
     .btn.primary {
-      background: linear-gradient(180deg, #31e6ff, #00c8ff);
-      color: #02111e;
+      background: var(--accent);
+      color: #17130b;
       border-color: transparent;
     }
 
     .btn.secondary {
-      background: rgba(7, 15, 30, 0.9);
-      border-color: rgba(121, 173, 255, 0.4);
+      background: #20252a;
     }
 
     .lobby-wrap {
-      max-width: 760px;
+      max-width: 820px;
       width: 100%;
       height: 100%;
       margin: auto;
@@ -143,8 +205,8 @@
 
     .slot-btn {
       border-radius: 10px;
-      border: 1px solid rgba(121, 173, 255, 0.3);
-      background: rgba(7, 14, 30, 0.88);
+      border: 1px solid var(--line);
+      background: #20252a;
       color: #f8fbff;
       text-align: left;
       padding: 10px;
@@ -168,7 +230,7 @@
     }
 
     .slot-mode {
-      color: #8fb3ff;
+      color: var(--muted);
       font-size: 0.75rem;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -518,8 +580,8 @@
   <section id="lobbyScreen" class="screen active">
     <div class="lobby-wrap">
       <div class="card">
-        <h1 class="heading">LOGAN's VController</h1>
-        <p class="sub">Scan the dashboard QR, then claim a slot. Host is auto-detected.</p>
+        <h1 class="heading">VController</h1>
+        <p class="sub">Local phone controller for games. Choose touch controls or steer by tilting your phone.</p>
       </div>
 
       <div class="card row">
@@ -532,9 +594,16 @@
         <div id="slotGrid" class="slot-grid"></div>
       </div>
 
-      <div class="card row">
+      <div class="card">
+        <div class="row">
         <input id="nameInput" class="text-input" placeholder="Player name" maxlength="24" autocomplete="off">
         <button id="joinBtn" class="btn secondary">Join Game</button>
+        </div>
+        <div class="mode-picker">
+          <button id="touchModeBtn" class="mode-btn active" type="button">Touch</button>
+          <button id="motionModeBtn" class="mode-btn" type="button">Motion steering</button>
+        </div>
+        <p id="motionHint" class="sub">Motion mode uses phone tilt for the left stick. You can still use the buttons below.</p>
       </div>
 
       <div class="card players-list" id="playersList"></div>
@@ -546,6 +615,12 @@
       <div id="pingMini" class="ping-mini">-- ms</div>
 
       <div class="stage">
+        <div id="motionOverlay" class="motion-overlay">
+          <div class="motion-mark">+</div>
+          <strong>Motion steering</strong>
+          <span id="motionStatus">Tilt to steer</span>
+          <button id="motionCalibrateBtn" class="btn secondary" type="button">Center phone</button>
+        </div>
         <button class="game-btn abs-btn btn-lt layout-item" data-btn="LT" data-layout-key="LT">LT</button>
         <button class="game-btn abs-btn btn-lb layout-item" data-btn="LB" data-layout-key="LB">LB</button>
         <button class="game-btn abs-btn btn-rt layout-item" data-btn="RT" data-layout-key="RT">RT</button>
@@ -574,6 +649,7 @@
 
       <div class="hud">
         <div class="hud-actions">
+          <button id="motionToggleBtn" class="layout-btn" type="button">Motion: Off</button>
           <button id="layoutBtn" class="layout-btn" type="button">Layout</button>
           <button id="lockBtn" class="lock-btn" type="button">Screen Lock</button>
         </div>
@@ -604,6 +680,40 @@
             <span>Size</span>
             <input id="layoutScale" class="layout-range" type="range" min="55" max="190" step="1" value="100">
             <span id="layoutScaleVal">100%</span>
+          </label>
+        </div>
+
+        <div class="mapping-section">
+          <div class="layout-head">
+            <span>Button mapping</span>
+            <span>Output action</span>
+          </div>
+          <label class="layout-row" for="mappingTarget">
+            <span>Control</span>
+            <select id="mappingTarget" class="layout-select"></select>
+            <span></span>
+          </label>
+          <label class="layout-row" for="mappingAction">
+            <span>Maps to</span>
+            <select id="mappingAction" class="layout-select"></select>
+            <span></span>
+          </label>
+        </div>
+
+        <div class="mapping-section">
+          <div class="layout-head">
+            <span>Motion tuning</span>
+            <span>Steering</span>
+          </div>
+          <label class="layout-row" for="motionSensitivity">
+            <span>Range</span>
+            <input id="motionSensitivity" class="layout-range" type="range" min="10" max="60" step="1" value="28">
+            <span id="motionSensitivityVal">28°</span>
+          </label>
+          <label class="layout-row" for="motionDeadzone">
+            <span>Deadzone</span>
+            <input id="motionDeadzone" class="layout-range" type="range" min="0" max="12" step="0.5" value="2.5">
+            <span id="motionDeadzoneVal">2.5°</span>
           </label>
         </div>
 
@@ -652,7 +762,8 @@
 
     const LAYOUT_KEYS = [
       "LT", "LB", "RT", "RB", "TAUNT", "BACK", "START",
-      "X", "Y", "B", "A", "LEFT_STICK", "RIGHT_STICK", "LS", "RS"
+      "X", "Y", "B", "A", "LEFT_STICK", "RIGHT_STICK", "LS", "RS",
+      "UP", "DOWN", "LEFT", "RIGHT"
     ];
 
     const LAYOUT_LABELS = {
@@ -660,8 +771,13 @@
       TAUNT: "Guide", BACK: "Back", START: "Start",
       X: "X", Y: "Y", B: "B", A: "A",
       LEFT_STICK: "Left Stick", RIGHT_STICK: "Right Stick",
-      LS: "Left Stick Click", RS: "Right Stick Click"
+      LS: "Left Stick Click", RS: "Right Stick Click",
+      UP: "D-Pad Up", DOWN: "D-Pad Down", LEFT: "D-Pad Left", RIGHT: "D-Pad Right"
     };
+    const BUTTON_ACTIONS = [
+      "A", "B", "X", "Y", "LB", "RB", "LT", "RT",
+      "START", "BACK", "LS", "RS", "TAUNT", "UP", "DOWN", "LEFT", "RIGHT"
+    ];
 
     const state = {
       ws: null,
@@ -669,6 +785,16 @@
       connected: false,
       selectedSlot: 1,
       joinedSlot: null,
+      controlMode: localStorage.getItem("vcontroller_control_mode") || "TOUCH",
+      motionEnabled: false,
+      motionPermission: "unknown",
+      motion: {
+        gamma: 0,
+        beta: 0,
+        centerGamma: 0,
+        centerBeta: 0,
+        lastSent: 0
+      },
       reconnectTimer: null,
       wakeLock: null,
       players: [],
@@ -694,6 +820,13 @@
     const nameInput = document.getElementById("nameInput");
     const connectBtn = document.getElementById("connectBtn");
     const joinBtn = document.getElementById("joinBtn");
+    const touchModeBtn = document.getElementById("touchModeBtn");
+    const motionModeBtn = document.getElementById("motionModeBtn");
+    const motionHint = document.getElementById("motionHint");
+    const motionOverlay = document.getElementById("motionOverlay");
+    const motionStatus = document.getElementById("motionStatus");
+    const motionCalibrateBtn = document.getElementById("motionCalibrateBtn");
+    const motionToggleBtn = document.getElementById("motionToggleBtn");
     const connState = document.getElementById("connState");
     const slotGrid = document.getElementById("slotGrid");
     const playersList = document.getElementById("playersList");
@@ -708,6 +841,12 @@
     const layoutXVal = document.getElementById("layoutXVal");
     const layoutYVal = document.getElementById("layoutYVal");
     const layoutScaleVal = document.getElementById("layoutScaleVal");
+    const mappingTarget = document.getElementById("mappingTarget");
+    const mappingAction = document.getElementById("mappingAction");
+    const motionSensitivity = document.getElementById("motionSensitivity");
+    const motionDeadzone = document.getElementById("motionDeadzone");
+    const motionSensitivityVal = document.getElementById("motionSensitivityVal");
+    const motionDeadzoneVal = document.getElementById("motionDeadzoneVal");
     const layoutSaveBtn = document.getElementById("layoutSaveBtn");
     const layoutResetBtn = document.getElementById("layoutResetBtn");
     const layoutResetAllBtn = document.getElementById("layoutResetAllBtn");
@@ -727,6 +866,7 @@
     bindLockControls();
     setConnectionState(false);
     applyLayoutToUi();
+    setControlMode(state.controlMode);
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -744,6 +884,11 @@
 
     connectBtn.addEventListener("click", () => connect());
     joinBtn.addEventListener("click", joinGame);
+    touchModeBtn.addEventListener("click", () => setControlMode("TOUCH"));
+    motionModeBtn.addEventListener("click", () => setControlMode("MOTION"));
+    motionToggleBtn.addEventListener("click", toggleMotion);
+    motionCalibrateBtn.addEventListener("click", calibrateMotion);
+    window.addEventListener("deviceorientation", handleDeviceOrientation, true);
 
     if (state.serverIp) {
       connect();
@@ -941,8 +1086,115 @@
       state.ws.send(JSON.stringify({
         type: "join",
         slot: state.selectedSlot,
-        name
+        name,
+        mode: state.controlMode
       }));
+    }
+
+    function setControlMode(mode) {
+      state.controlMode = mode === "MOTION" ? "MOTION" : "TOUCH";
+      localStorage.setItem("vcontroller_control_mode", state.controlMode);
+      touchModeBtn.classList.toggle("active", state.controlMode === "TOUCH");
+      motionModeBtn.classList.toggle("active", state.controlMode === "MOTION");
+      motionHint.textContent = state.controlMode === "MOTION"
+        ? "Motion mode uses phone tilt for the left stick. Hold the phone naturally and center it before driving."
+        : "Touch mode uses the on-screen sticks and buttons.";
+      if (state.controlMode !== "MOTION") {
+        state.motionEnabled = false;
+        motionOverlay.classList.remove("active");
+      }
+    }
+
+    async function toggleMotion() {
+      if (state.controlMode !== "MOTION") {
+        setControlMode("MOTION");
+      }
+      if (typeof DeviceOrientationEvent === "undefined") {
+        pulseState("Motion sensors are not available");
+        return;
+      }
+      try {
+        if (typeof DeviceOrientationEvent.requestPermission === "function") {
+          const permission = await DeviceOrientationEvent.requestPermission();
+          state.motionPermission = permission;
+          if (permission !== "granted") {
+            pulseState("Motion permission was not granted");
+            return;
+          }
+        }
+        state.motionEnabled = !state.motionEnabled;
+        if (state.motionEnabled) {
+          calibrateMotion();
+          motionOverlay.classList.add("active");
+          motionToggleBtn.textContent = "Motion: On";
+          pulseState("Motion steering enabled");
+        } else {
+          motionOverlay.classList.remove("active");
+          motionToggleBtn.textContent = "Motion: Off";
+          state.motion.gamma = 0;
+          state.motion.beta = 0;
+          updateMotionAxis();
+        }
+      } catch (_) {
+        pulseState("Unable to access motion sensors");
+      }
+    }
+
+    function calibrateMotion() {
+      state.motion.centerGamma = state.motion.gamma;
+      state.motion.centerBeta = state.motion.beta;
+      motionStatus.textContent = "Centered";
+      setTimeout(() => {
+        if (state.motionEnabled) {
+          motionStatus.textContent = "Tilt to steer";
+        }
+      }, 900);
+    }
+
+    function handleDeviceOrientation(event) {
+      if (!Number.isFinite(event.gamma) || !Number.isFinite(event.beta)) {
+        return;
+      }
+      state.motion.gamma = event.gamma;
+      state.motion.beta = event.beta;
+      if (state.motionEnabled) {
+        updateMotionAxis();
+      }
+    }
+
+    function updateMotionAxis() {
+      if (!state.motionEnabled || !state.joinedSlot || !state.ws || state.ws.readyState !== WebSocket.OPEN) {
+        return;
+      }
+      const steering = normalizeMotion(
+        state.motion.gamma - state.motion.centerGamma,
+        state.layout.motion.sensitivity,
+        state.layout.motion.deadzone
+      );
+      const now = performance.now();
+      if (now - state.motion.lastSent < 15) {
+        return;
+      }
+      state.motion.lastSent = now;
+      state.ws.send(JSON.stringify({
+        type: "axis",
+        slot: state.joinedSlot,
+        lx: steering,
+        ly: 0,
+        rx: 0,
+        ry: 0,
+        ts: Date.now()
+      }));
+      motionStatus.textContent = `${Math.round(steering * 100)}% steering`;
+    }
+
+    function normalizeMotion(value, range, deadzone) {
+      const magnitude = Math.abs(value);
+      if (magnitude <= deadzone) {
+        return 0;
+      }
+      const adjusted = (magnitude - deadzone) / Math.max(1, range - deadzone);
+      return Math.sign(value) * Math.min(1, adjusted);
     }
 
     function renderPlayers() {
@@ -994,19 +1246,19 @@
     function wireButtons() {
       const buttons = [...document.querySelectorAll(".game-btn[data-btn]")];
       for (const btnEl of buttons) {
-        const btn = btnEl.dataset.btn;
+        const controlKey = btnEl.dataset.layoutKey || btnEl.dataset.btn;
 
         const press = (ev) => {
           ev.preventDefault();
           btnEl.classList.add("pressed");
-          state.pressedButtons.add(btn);
+          state.pressedButtons.add(getMappedAction(controlKey, btnEl.dataset.btn));
           vibrate();
         };
 
         const release = (ev) => {
           ev.preventDefault();
           btnEl.classList.remove("pressed");
-          state.pressedButtons.delete(btn);
+          state.pressedButtons.delete(getMappedAction(controlKey, btnEl.dataset.btn));
         };
 
         btnEl.addEventListener("touchstart", press, { passive: false });
@@ -1160,7 +1412,6 @@
       layoutBtn.addEventListener("touchstart", toggleLayoutPanel, { passive: false });
       layoutBtn.addEventListener("click", toggleLayoutPanel);
       lockBtn.addEventListener("touchstart", toggleLock, { passive: false });
-      lockBtn.addEventListener("pointerdown", toggleLock);
       lockBtn.addEventListener("click", toggleLock);
     }
 
@@ -1170,6 +1421,13 @@
       }).join("");
 
       layoutTarget.value = state.selectedLayoutKey;
+      mappingTarget.innerHTML = LAYOUT_KEYS
+        .filter((key) => BUTTON_ACTIONS.includes(key))
+        .map((key) => `<option value="${key}">${LAYOUT_LABELS[key] || key}</option>`)
+        .join("");
+      mappingAction.innerHTML = BUTTON_ACTIONS
+        .map((key) => `<option value="${key}">${LAYOUT_LABELS[key] || key}</option>`)
+        .join("");
       syncLayoutInputs();
 
       const updateLayoutFromInputs = () => {
@@ -1191,6 +1449,21 @@
       layoutX.addEventListener("input", updateLayoutFromInputs);
       layoutY.addEventListener("input", updateLayoutFromInputs);
       layoutScale.addEventListener("input", updateLayoutFromInputs);
+
+      mappingTarget.addEventListener("change", () => {
+        syncLayoutInputs();
+      });
+      mappingAction.addEventListener("change", () => {
+        state.layout.controls[mappingTarget.value] = mappingAction.value;
+      });
+      motionSensitivity.addEventListener("input", () => {
+        state.layout.motion.sensitivity = clamp(Number(motionSensitivity.value) || 28, 10, 60);
+        syncLayoutInputs();
+      });
+      motionDeadzone.addEventListener("input", () => {
+        state.layout.motion.deadzone = clamp(Number(motionDeadzone.value) || 0, 0, 12);
+        syncLayoutInputs();
+      });
 
       layoutSaveBtn.addEventListener("click", () => {
         if (!state.ws || state.ws.readyState !== WebSocket.OPEN || !state.joinedSlot) {
@@ -1289,6 +1562,14 @@
       layoutYVal.textContent = `${Math.round(entry.y)}`;
       layoutScaleVal.textContent = `${Math.round(entry.scale * 100)}%`;
       layoutSlotText.textContent = state.joinedSlot ? `P${state.joinedSlot}` : "P-";
+      mappingTarget.value = BUTTON_ACTIONS.includes(state.selectedLayoutKey)
+        ? state.selectedLayoutKey
+        : (mappingTarget.value || "LT");
+      mappingAction.value = getMappedAction(mappingTarget.value, mappingTarget.value);
+      motionSensitivity.value = String(state.layout.motion.sensitivity);
+      motionDeadzone.value = String(state.layout.motion.deadzone);
+      motionSensitivityVal.textContent = `${state.layout.motion.sensitivity}°`;
+      motionDeadzoneVal.textContent = `${state.layout.motion.deadzone}°`;
     }
 
     function applyLayoutToUi() {
@@ -1309,6 +1590,8 @@
       for (const key of LAYOUT_KEYS) {
         layout[key] = { x: 0, y: 0, scale: 1 };
       }
+      layout.controls = {};
+      layout.motion = { sensitivity: 28, deadzone: 2.5 };
       return layout;
     }
 
@@ -1327,7 +1610,26 @@
         };
       }
 
+      layout.controls = {};
+      const controls = rawLayout.controls && typeof rawLayout.controls === "object" ? rawLayout.controls : {};
+      for (const key of LAYOUT_KEYS) {
+        const mapped = String(controls[key] || key).toUpperCase();
+        if (BUTTON_ACTIONS.includes(mapped)) {
+          layout.controls[key] = mapped;
+        }
+      }
+      const motion = rawLayout.motion && typeof rawLayout.motion === "object" ? rawLayout.motion : {};
+      layout.motion = {
+        sensitivity: clamp(Number(motion.sensitivity) || 28, 10, 60),
+        deadzone: clamp(Number(motion.deadzone) || 2.5, 0, 12)
+      };
+
       return layout;
+    }
+
+    function getMappedAction(controlKey, fallback) {
+      const mapped = state.layout.controls && state.layout.controls[controlKey];
+      return BUTTON_ACTIONS.includes(mapped) ? mapped : fallback;
     }
 
     function setScreenLock(nextLocked) {

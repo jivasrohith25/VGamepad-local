@@ -4,7 +4,8 @@
   "description": "A high-performance, low-latency mobile controller system for WWE 2K25 via local WiFi",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/**/*.test.js"
   },
   "keywords": [
     "wwe",
